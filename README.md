@@ -1,44 +1,67 @@
-# Credit Card Customer Churn Analysis (`Individual_project_churn.ipynb`)
+# Credit Card Customer Churn Prediction & Analysis
 
-## Overview
-This Jupyter/Colab notebook (`Individual_project_churn.ipynb`) explores customer churn using the `BankChurners.csv` dataset (**10,127 records**, **23 initial columns**). It covers initial data inspection, preprocessing and handling of `'Unknown'` categorical values, and early exploratory data analysis (EDA) focused on churn (`Attrition_Flag`) distribution.
+## Project Overview
+This repository contains the code and analysis for a credit card customer churn prediction project developed for the **Advanced Programming and Data Visualisation (24LLP132)** module (MSc Artificial Intelligence and Data Analytics, Loughborough University).
 
-> **Note:** This README reflects the sections visible in the notebook content provided so far (up through the start of Section 4: Exploratory Data Analysis). If your full notebook includes additional EDA plots, feature engineering, class balancing (`SMOTE`), or model training/evaluation (`LogisticRegression`, `RandomForestClassifier`, `XGBClassifier`), expand the relevant sections below once finalised.
+Using customer demographic, product holding, and transactional behaviour data (`BankChurners.csv`), the notebook (`Individual_project_churn.ipynb`) builds an end-to-end exploratory data analysis (EDA) and machine learning classification pipeline to identify customers at high risk of attrition and support proactive retention strategies[cite: 3].
 
----
-
-## Repository & File Structure
-* `Individual_project_churn.ipynb` — Main analysis notebook containing:
-  * **Introduction**
-  * **1. Imports**
-  * **2. Data Description**
-  * **3. Data Cleaning / Data Preprocessing**
-  * **4. Exploratory Data Analysis**
+* **Notebook:** `Individual_project_churn.ipynb` (also hosted on [Google Colab](https://colab.research.google.com/drive/1GZ6-5JOllfJrcK2OHNsNgMc_jJLrrzom?usp=sharing))[cite: 3]
+* **Dataset Source:** [Kaggle — Credit Card Customers (`BankChurners.csv`)](https://www.kaggle.com/datasets/sakshigoyal7/credit-card-customers/data)[cite: 3]
 
 ---
 
-## Dataset & Preprocessing Summary
-* **Source File:** `BankChurners.csv` (loaded from Google Drive path `/content/drive/MyDrive/BankChurners.csv` in the notebook).
-* **Initial Shape:** `10,127` rows × `23` columns, with `0` standard null values reported by `.info()` / `.isnull().sum()`.
-* **Dropped Columns:** Removes `CLIENTNUM` and the two `Naive_Bayes_Classifier_...` columns, leaving **20 working columns** (`6` categorical `object` columns and `14` numerical columns).
-* **Handling `'Unknown'` Values:** Inspects `'Unknown'` entries in categorical columns (`Education_Level`: `1,519`, `Marital_Status`: `749`, `Income_Category`: `1,112`) and imputes them using the column mode.
-* **Duplicates:** Checks for duplicate rows (`0` duplicates found in the inspected run).
+## Repository Structure
+* `Individual_project_churn.ipynb` — Main Jupyter/Colab notebook covering data preprocessing, visual EDA, feature encoding/scaling, SMOTE class balancing, model training, evaluation, and feature importance analysis[cite: 3].
+* `README.md` — Project documentation, methodology summary, and model performance results[cite: 3].
 
 ---
 
-## Exploratory Data Analysis (In Progress)
-* **Churn Proportion (`Attrition_Flag`):** Visualises `Existing Customer` vs. `Attrited Customer` shares and highlights class imbalance in the target variable.
-* **Further Visualisations:** Additional multi-panel figures begin in Section 4 (`1500x1800` multi-axis layout).
+## Dataset & Preprocessing
+* **Dataset Size:** `10,127` customer records across `23` initial columns covering demographic, product, and 12-month transactional attributes[cite: 3].
+* **Target Variable (`Attrition_Flag`):** Binary classification target (`Existing Customer` vs. `Attrited Customer`) exhibiting significant class imbalance (**83.9%** existing vs. **16.1%** attrited)[cite: 3].
+* **Feature Pruning:** Dropped `CLIENTNUM` and the two pre-computed `Naive_Bayes_Classifier_...` columns, leaving **20 working features** (`6` categorical and `14` numerical)[cite: 3].
+* **Missing / `'Unknown'` Values & Integrity:** Checked for duplicates (`0` found) and handled `'Unknown'` entries across `Education_Level` (`1,519`), `Marital_Status` (`749`), and `Income_Category` (`1,112`)[cite: 3].
+* **Feature Transformation & Resampling:**
+  * Numerical features scaled using `StandardScaler`[cite: 3].
+  * Categorical features encoded using `OneHotEncoder`[cite: 3].
+  * Training set balanced using **SMOTE (Synthetic Minority Over-sampling Technique)** to prevent majority-class bias[cite: 3].
 
 ---
 
-## Requirements & Setup
-Typical Python libraries imported in the notebook include:
-* **Data & Visualisation:** `pandas`, `numpy`, `matplotlib`, `seaborn`
-* **Preprocessing & Imbalance:** `scikit-learn` (`train_test_split`, `StandardScaler`, `OneHotEncoder`, `ColumnTransformer`), `imbalanced-learn` (`SMOTE`)
-* **Modelling & Metrics:** `scikit-learn` (`LogisticRegression`, `RandomForestClassifier`), `xgboost` (`XGBClassifier`), and standard classification/ROC-AUC evaluation metrics
+## Exploratory Data Analysis & Key Findings
+* **Transactional Engagement is the Primary Driver:** Churned customers exhibit substantially lower total transaction counts (`Total_Trans_Ct`, correlation `-0.37`), lower total transaction amounts (`Total_Trans_Amt`, `-0.17`), lower Q4-to-Q1 transaction count changes (`Total_Ct_Chng_Q4_Q1`, `-0.29`), and lower revolving balances (`Total_Revolving_Bal`, `-0.26`)[cite: 3].
+* **Inactivity & Service Contacts:** Higher months of inactivity (`Months_Inactive_12_mon`, `+0.15`, peaking at 2–3 months) and more frequent customer service contacts (`Contacts_Count_12_mon`, `+0.20`) correlate positively with churn[cite: 3].
+* **Product Holdings & Demographics:** Churned customers tend to hold fewer bank products (`Total_Relationship_Count`, `-0.15`), while demographic variables alone have comparatively weaker linear correlations with attrition[cite: 3].
 
-### Running the Notebook
-1. Open `Individual_project_churn.ipynb` in **Google Colab** (or a local Jupyter/VS Code environment).
-2. Place `BankChurners.csv` in your working directory or Google Drive (`/content/drive/MyDrive/BankChurners.csv`), updating the file path if running locally.
-3. Run cells sequentially from top to bottom. *(Tip: Verify cell order in Section 3 so that `'Unknown'` replacement and `dropna()` do not inadvertently alter already-imputed values.)*
+---
+
+## Model Performance Comparison
+Three classification models were trained and evaluated on a held-out test set (`2,026` samples: `1,701` existing, `325` attrited)[cite: 3]:
+
+| Model | Accuracy | Precision | Recall | F1 Score | ROC-AUC |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| **Logistic Regression** (Baseline) | 0.8593 | 0.5413 | 0.8062 | 0.6477 | 0.9205 |
+| **Random Forest** | 0.9531 | 0.8783 | 0.8215 | 0.8490 | 0.9832 |
+| **XGBoost** | **0.9645** | **0.8991** | **0.8769** | **0.8879** | **0.9900** |
+
+* **Best Performing Model:** **XGBoost** achieved the highest performance across every metric (**96.45% accuracy**, **0.8879 F1-score**, and **0.9900 ROC-AUC**), outperforming both Random Forest and the linear Logistic Regression baseline and confirming strong non-linear relationships among churn drivers[cite: 3].
+* **Top Predictive Features (XGBoost Feature Importance):** `Total_Trans_Ct`, `Total_Relationship_Count`, `Total_Revolving_Bal`, `Total_Trans_Amt`, and `Months_Inactive_12_mon`[cite: 3].
+
+---
+
+## Practical Business Recommendations
+1. **Deploy a Transaction-Based Early Warning System:** Monitor rolling drops in `Total_Trans_Ct` and `Total_Trans_Amt` to automatically flag at-risk accounts before full disengagement occurs[cite: 3].
+2. **Targeted Re-Engagement & Retention Offers:** Trigger personalised incentives, cashback promotions, or fee waivers for customers showing 2–3 months of inactivity or elevated customer service contact counts[cite: 3].
+3. **Cross-Product Bundling:** Encourage single-product cardholders (`Total_Relationship_Count`) to adopt additional banking products, as multi-product relationships demonstrate significantly stronger retention[cite: 3].
+
+---
+
+## Tech Stack & Setup
+* **Language:** Python 3[cite: 3]
+* **Libraries:** `pandas`, `numpy`, `matplotlib`, `seaborn`, `scikit-learn`, `imbalanced-learn` (`SMOTE`), `xgboost`[cite: 3]
+
+### Running Locally or in Google Colab
+1. Clone the repository:
+   ```bash
+   git clone [https://github.com/paultaiwoo-data/data_visualisation_and_advanced_programming.git](https://github.com/paultaiwoo-data/data_visualisation_and_advanced_programming.git)
+   cd data_visualisation_and_advanced_programming
